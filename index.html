@@ -32,29 +32,124 @@
         <div class="editor">
           <div class="panel-heading">
             <h2>Start with a photo</h2>
-            <span>01 / UPLOAD</span>
+            <span class="upload-count" aria-live="polite"
+              >Uploaded <b id="upload-count">0</b></span
+            >
           </div>
-          <div id="drop-zone" class="drop-zone">
-            <div class="photo-symbol" aria-hidden="true"><span></span></div>
-            <h3>Drop your photo here</h3>
-            <p>choose one from your device, or paste a copied image</p>
-            <label class="upload-button" for="file-input"
-              >Choose photo <span aria-hidden="true">↗</span
-              ><input
-                id="file-input"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
-            /></label>
-            <p class="formats">JPG, PNG, WebP, HEIC · Up to 30 MB</p>
+          <div id="shot-court" class="shot-court">
+            <div id="drop-zone" class="drop-zone">
+              <div class="photo-symbol" aria-hidden="true"><span></span></div>
+              <h3>Drop your photo here</h3>
+              <p>
+                choose one from your device, or paste a copied image<span
+                  class="shot-only"
+                  ><br />then take the shot</span
+                >
+              </p>
+              <label class="upload-button" for="file-input"
+                >Choose photo <span aria-hidden="true">↗</span
+                ><input
+                  id="file-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+              /></label>
+              <p class="formats">JPG, PNG, WebP, HEIC · Up to 30 MB</p>
+            </div>
+            <div class="hoop" aria-hidden="true">
+              <svg class="hoop-back" viewBox="0 0 120 84">
+                <rect x="2" y="2" width="116" height="80" rx="3" />
+                <rect
+                  class="hoop-target"
+                  x="34"
+                  y="34"
+                  width="52"
+                  height="40"
+                  rx="2"
+                />
+              </svg>
+              <svg id="hoop-net" class="hoop-net" viewBox="0 0 150 90">
+                <path
+                  d="M12 8 L32 82 M30 8 L44 82 M48 8 L56 82 M66 8 L68 82 M84 8 L80 82 M102 8 L94 82 M120 8 L106 82 M138 8 L118 82 M14 22 Q75 36 136 22 M20 44 Q75 56 130 44 M26 64 Q75 74 124 64 M32 82 L118 82"
+                />
+              </svg>
+              <svg id="hoop-rim" class="hoop-rim" viewBox="0 0 150 18">
+                <ellipse cx="75" cy="9" rx="70" ry="6" />
+                <rect x="64" y="0" width="22" height="5" rx="1" />
+              </svg>
+              <span id="plus-one" class="plus-one">+1</span>
+            </div>
+            <canvas
+              id="shot-dots"
+              class="shot-dots"
+              aria-hidden="true"
+            ></canvas>
+            <button
+              id="shot-card"
+              class="shot-card"
+              type="button"
+              aria-describedby="shot-tip"
+              hidden
+            >
+              <span class="card-sheet"
+                ><img id="shot-thumb" alt="" draggable="false" /><span
+                  class="card-lines"
+                  aria-hidden="true"
+                ></span
+                ><span id="shot-badge" class="card-badge">JPG</span></span
+              ><span id="shot-name" class="card-name"></span>
+            </button>
           </div>
+          <p
+            id="shot-tip"
+            class="shot-tip"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+          <div id="shot-actions" class="shot-actions" hidden>
+            <button id="auto-shot" type="button">Shoot for me</button
+            ><button id="skip-shot" type="button">Skip, just open it</button
+            ><button id="remove-shot" type="button">Remove</button>
+          </div>
+          <div id="upload-row" class="upload-row" data-state="working" hidden>
+            <span class="row-file"
+              ><img id="row-thumb" alt="" /><span
+                id="row-badge"
+                class="card-badge"
+                >JPG</span
+              ></span
+            >
+            <span class="row-text"
+              ><strong id="row-name"></strong><small id="row-size"></small
+            ></span>
+            <span class="row-progress"
+              ><span id="row-state">Uploading…</span
+              ><span class="row-bar"><i></i></span
+            ></span>
+            <span class="row-check" aria-hidden="true">✓</span>
+          </div>
+          <label class="game-toggle" for="game-mode"
+            ><input id="game-mode" type="checkbox" /> Take-the-shot mode
+            <small>throw your photo into the hoop to open it</small></label
+          >
+          <label class="preset-label" for="preset"
+            >What is the photo for?</label
+          >
+          <select id="preset"></select>
           <div class="settings">
             <div>
               <span class="setting-label">CROP RATIO</span
-              ><strong>4 : 6 <small>Portrait</small></strong>
+              ><strong
+                ><span id="shape-value">4 : 6</span>
+                <small id="shape-note">Portrait</small></strong
+              >
             </div>
             <div>
               <span class="setting-label">FILE SIZE</span
-              ><strong>&lt; 2 MB <small>JPEG</small></strong>
+              ><strong
+                ><span id="limit-value">&lt; 2 MB</span>
+                <small>JPEG</small></strong
+              >
             </div>
           </div>
           <p id="status" class="status" role="status" aria-live="polite">
@@ -75,7 +170,7 @@
           </div>
           <div id="preview-stage" class="preview-stage">
             <div id="placeholder" class="placeholder">
-              <div class="crop-frame"><span>4:6</span></div>
+              <div class="crop-frame"><span id="frame-shape">4:6</span></div>
               <p>
                 A little less around the edges.<br />A lot more ready to share.
               </p>
@@ -88,14 +183,16 @@
               alt="Your photo, cropped to a 4:6 portrait"
               hidden
             />
+            <canvas id="live-preview" aria-hidden="true" hidden></canvas>
           </div>
           <div id="result" class="result" hidden>
             <fieldset id="crop-controls">
               <legend>Adjust your crop</legend>
               <p id="crop-help">
-                Drag the photo or use arrow keys to move it. Changes apply when
-                you release. Use the sliders for precise positioning.
+                Drag the photo or use arrow keys to move it. Use the sliders for
+                precise positioning.
               </p>
+              <p id="smart-note" class="smart-note"></p>
               <label for="crop-x">Horizontal position</label
               ><input id="crop-x" type="range" min="0" max="100" value="50" />
               <label for="crop-y">Vertical position</label
@@ -112,15 +209,21 @@
               />
               <div class="edit-actions">
                 <button id="rotate" type="button">Rotate 90°</button
+                ><button id="smart-toggle" type="button" hidden>
+                  Use center crop</button
                 ><button id="reset-edits" type="button">Reset edits</button
                 ><button id="compare" type="button" aria-pressed="false">
                   Show original
                 </button>
               </div>
             </fieldset>
+            <section class="checks" aria-labelledby="check-title">
+              <h3 id="check-title">Photo check</h3>
+              <p id="check-summary" class="check-summary"></p>
+              <ul id="check-list"></ul>
+            </section>
             <p id="source-info" class="detail"></p>
             <p id="size-comparison" class="detail"></p>
-            <p id="resolution-warning" class="detail" hidden></p>
             <div class="result-meta">
               <strong id="result-size"></strong
               ><span id="result-dimensions"></span>
@@ -173,16 +276,22 @@
       <details>
         <summary>A few things to know</summary>
         <p>
-          The crop starts centered. Drag or use the controls to adjust it before
+          The crop starts on the faces or main subject we find, or in the center
+          if there is no clear one. Drag or use the controls to adjust it before
           downloading. Transparency becomes white. Very large photos may be
           resized; small photos are never enlarged. Animated images, SVG, RAW,
           and AVIF aren’t supported. Output is a static JPEG with source
           metadata removed.
         </p>
         <p>
-          Photos never leave this device. The HEIC decoder loads from this site
-          only when needed. Professional CMYK colors may differ after browser
-          conversion.
+          Photo check and photo types are a guide, not an official approval.
+          Rules change, so check the official site before you apply.
+        </p>
+        <p>
+          Photos never leave this device. Face finding also runs on this device;
+          it does not identify anyone. The HEIC decoder and face model load from
+          this site only when needed. Professional CMYK colors may differ after
+          browser conversion.
         </p>
       </details>
     </main>

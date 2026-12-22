@@ -106,13 +106,13 @@ test("animated WebP and PNG are explicitly rejected", async () => {
 test("crop position and zoom stay within source bounds without upscaling", () => {
   for (const zoom of [1, 1.5, 3]) {
     for (const x of [-1, 0, 0.5, 1, 2]) {
-      const g = cropGeometry(1200, 600, 3999, { x, y: 1, zoom });
+      const g = cropGeometry(1200, 600, undefined, { x, y: 1, zoom });
       assert.ok(g.x >= 0 && g.x + g.cropWidth <= 1200);
       assert.ok(g.y >= 0 && g.y + g.cropHeight <= 600);
       assert.ok(g.width <= g.cropWidth && g.height <= g.cropHeight);
       assert.equal(g.width * 3, g.height * 2);
     }
   }
-  assert.equal(cropGeometry(1200, 600, 3999, { x: 0 }).x, 0);
-  assert.equal(cropGeometry(1200, 600, 3999, { x: 1 }).x, 800);
+  assert.equal(cropGeometry(1200, 600, undefined, { x: 0 }).x, 0);
+  assert.equal(cropGeometry(1200, 600, undefined, { x: 1 }).x, 800);
 });

@@ -1,5 +1,12 @@
 # Verification — 22 December 2026
 
+## Smart crop, presets, photo check, live editing
+
+- 28 unit tests and 73 browser checks passed locally in Chromium, desktop WebKit and iPhone viewport WebKit. Two CPU-throttle cases are skipped outside Chromium.
+- Local timings, one run each on a developer Mac, with a generated sideways HEIC (10 MB, 12 MP, `irot` rotation): first result 4.1 s Chromium, 4.8 s WebKit. A zoom edit 0.4 s and 0.5 s; before this update an edit took about 3 s.
+- Generated 48 MP HEIC (20 MB): first result 9.0 s and 14.5 s, edits 7.7 s and 13.2 s, because photos over 25 MP are not kept in memory.
+- Not verified: Firefox locally, physical phones, and this update on the live site.
+
 ## Crop editing update
 
 11 unit tests and 26 browser scenarios passed locally across Chromium and iPhone viewport WebKit. New tests inspect crop pixels, zoom/rotation dimensions, reset, keyboard/pointer movement, comparison, renamed downloads, failed-replacement recovery, clipboard paste, and result navigation. Accessibility scans passed with the expanded editor. Build and formatting passed. Physical-device testing is still pending. The original release also passed its full GitHub Actions suite, including Firefox.

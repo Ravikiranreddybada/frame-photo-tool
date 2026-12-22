@@ -8,6 +8,8 @@ Playwright exercises the production static build. It downloads and inspects actu
 
 The checked-in HEIC fixture is the libheif example, including multiple images; the primary image is selected. It is not a substitute for the specific sideways 10 MB phone image mentioned in the brief.
 
+Smart crop tests use real people photos that ship with the face library, read from `node_modules` and not copied here. They check both sides of the frame, close-ups, groups, manual rotation, and a blocked model file. Feature tests download each preset and check its exact shape and byte limits, compare a sharp and a blurred portrait, read pixels during a drag, and confirm that a HEIC edit does not decode again. Tests of crop geometry switch to the center crop first, so smart placement cannot hide an error.
+
 ## Running and interpreting results
 
 Run `npm run build` then `npm run test:e2e`. Chromium, Firefox, WebKit, and an iPhone WebKit viewport are configured. The CPU-throttle test is intentionally Chromium-only. Reports go to `playwright-report/`, failure traces to `test-results/`.

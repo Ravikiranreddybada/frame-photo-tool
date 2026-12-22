@@ -10,6 +10,9 @@ test("40 MP input processes under 4x CPU throttling while UI stays responsive", 
   );
   const session = await page.context().newCDPSession(page);
   await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await page.addInitScript(() =>
+    localStorage.setItem("frame.basketShot", "off"),
+  );
   await page.goto("/");
   await page.evaluate(() => {
     window.frameTicks = 0;

@@ -1,0 +1,147 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Smart crop: how the frame is chosen",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "find",
+      "label": "Find"
+    },
+    {
+      "id": "frame",
+      "label": "Frame"
+    },
+    {
+      "id": "user",
+      "label": "You decide"
+    }
+  ],
+  "mainPath": [
+    "photo",
+    "face",
+    "group",
+    "result"
+  ],
+  "nodes": [
+    {
+      "id": "photo",
+      "lane": "find",
+      "col": 0,
+      "type": "external",
+      "label": "Upright photo",
+      "sublabel": "small copy",
+      "width": 140
+    },
+    {
+      "id": "face",
+      "lane": "find",
+      "col": 1,
+      "type": "messagebus",
+      "label": "Any faces?",
+      "sublabel": "tiny face model",
+      "width": 140
+    },
+    {
+      "id": "subject",
+      "lane": "find",
+      "col": 3,
+      "type": "messagebus",
+      "label": "No: find subject",
+      "sublabel": "must beat the center",
+      "width": 172
+    },
+    {
+      "id": "group",
+      "lane": "frame",
+      "col": 1,
+      "type": "backend",
+      "label": "Yes: frame faces",
+      "sublabel": "largest first",
+      "width": 172
+    },
+    {
+      "id": "object",
+      "lane": "frame",
+      "col": 3,
+      "type": "backend",
+      "label": "Found: frame it",
+      "sublabel": "best scored crop",
+      "width": 164
+    },
+    {
+      "id": "center",
+      "lane": "frame",
+      "col": 5,
+      "type": "backend",
+      "label": "Not sure: center",
+      "sublabel": "safe default",
+      "width": 172
+    },
+    {
+      "id": "result",
+      "lane": "user",
+      "col": 3,
+      "type": "frontend",
+      "label": "First crop",
+      "sublabel": "move it any time",
+      "width": 140
+    }
+  ],
+  "edges": [
+    {
+      "id": "s1",
+      "from": "photo",
+      "to": "face",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s2",
+      "from": "face",
+      "to": "group",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s3",
+      "from": "face",
+      "to": "subject",
+      "variant": "default"
+    },
+    {
+      "id": "s4",
+      "from": "subject",
+      "to": "object",
+      "variant": "default"
+    },
+    {
+      "id": "s5",
+      "from": "subject",
+      "to": "center",
+      "variant": "dashed"
+    },
+    {
+      "id": "s6",
+      "from": "group",
+      "to": "result",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s7",
+      "from": "object",
+      "to": "result",
+      "variant": "default"
+    },
+    {
+      "id": "s8",
+      "from": "center",
+      "to": "result",
+      "variant": "dashed"
+    }
+  ]
+}

@@ -25,6 +25,14 @@ const ready = async (page) => {
     timeout: 60000,
   });
 };
+// Geometry tests need a fixed start, so they opt out of the smart position.
+async function centerCrop(page) {
+  const toggle = page.locator("#smart-toggle");
+  if (await toggle.isHidden()) return;
+  if ((await toggle.textContent()).includes("Use center")) await toggle.click();
+  await ready(page);
+  await expect(page.locator("#crop-x")).toHaveValue("50");
+}
 async function output(page) {
   const event = page.waitForEvent("download");
   await page.locator("#download").click();
@@ -32,6 +40,9 @@ async function output(page) {
   return { download, buffer: await readFile(await download.path()) };
 }
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("frame.basketShot", "off"),
+  );
   await page.goto("/");
 });
 test("JPEG crop, actual download, no photo network traffic, and reset", async ({
@@ -106,6 +117,7 @@ test("all eight EXIF orientations match independently normalized pixels", async 
       .toBuffer();
     await upload(page, input, `orientation-${orientation}.jpg`);
     await ready(page);
+    await centerCrop(page);
     const { buffer } = await output(page);
     const actual = await sharp(buffer).resize(4, 6).raw().toBuffer();
     const expected = await sharp(input)
@@ -288,6 +300,8 @@ test("crop controls change downloaded pixels, zoom, rotate, and reset", async ({
   await expect(page.locator("#download")).toHaveAttribute("href", /^blob:/);
   await expect(page.locator("#result-dimensions")).toHaveText("300 × 450 px");
   await page.locator("#reset-edits").click();
+  await ready(page);
+  await centerCrop(page);
   await expect(page.locator("#result-dimensions")).toHaveText("400 × 600 px");
   await expect(page.locator("#crop-x")).toHaveValue("50");
 });
@@ -298,7 +312,7 @@ test("original comparison, filename, metadata, recovery, paste, and result short
   await ready(page);
   await expect(page.locator("#source-info")).toContainText("900 × 600");
   await expect(page.locator("#size-comparison")).not.toBeEmpty();
-  await expect(page.locator("#resolution-warning")).toBeVisible();
+  await expect(page.locator("#check-list")).toContainText("Small output");
   const cropped = await page.locator("#preview").getAttribute("src");
   await page.locator("#compare").click();
   await expect(page.locator("#preview")).not.toHaveAttribute("src", cropped);
@@ -319,9 +333,10 @@ test("original comparison, filename, metadata, recovery, paste, and result short
     data.items.add(
       new File([new Uint8Array(bytes)], "pasted.png", { type: "image/png" }),
     );
-    document.body.dispatchEvent(
-      new ClipboardEvent("paste", { clipboardData: data, bubbles: true }),
-    );
+    // Firefox drops files given to the ClipboardEvent constructor.
+    const event = new Event("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", { value: data });
+    document.body.dispatchEvent(event);
   }, bytes);
   await expect(page.locator("#download")).toHaveAttribute(
     "download",
@@ -333,6 +348,7 @@ test("pointer and keyboard reposition the crop and output stays bounded", async 
 }) => {
   await upload(page, await stripes(), "stripes.png", "image/png");
   await ready(page);
+  await centerCrop(page);
   const preview = page.locator("#preview");
   await preview.focus();
   await preview.press("ArrowLeft");

@@ -1,76 +1,106 @@
 import { validateFile } from "./formatDetector.js";
 import { decodeOriented } from "./exifOrientation.js";
 import { decodeHeic } from "./heicTranscoder.js";
-import { drawCrop } from "./cropper.js";
+import { drawCrop, rotateSource } from "./cropper.js";
 import { compress } from "./compressor.js";
-self.onmessage = async ({ data: { file, options = {} } }) => {
+import { getPreset } from "./presets.js";
+import { measurePhoto } from "./photoStats.js";
+import { positionFor } from "./smartCrop.js";
+import { findFocus, pixels } from "./subjectDetector.js";
+const MAX_PIXELS = 80_000_000;
+// Keep the decoded photo for fast edits, but not when it needs over ~100 MB.
+const MAX_KEPT_PIXELS = 25_000_000;
+const THUMB_EDGE = 1000;
+const STATS_WIDTH = 320; // The blur limit is calibrated at this width.
+let kept = null;
+const stage = (text) => self.postMessage({ stage: text });
+
+async function decode(file) {
+  const format = await validateFile(file);
+  stage(format === "heic" ? "Opening your HEIC photo…" : "Opening your photo…");
   let bitmap;
   try {
-    const format = await validateFile(file);
-    self.postMessage({
-      stage:
-        format === "heic" ? "Opening your HEIC photo…" : "Opening your photo…",
-    });
-    try {
-      bitmap = await (format === "heic"
-        ? decodeHeic(file)
-        : decodeOriented(file));
-    } catch {
-      throw new Error(
-        "This photo could not be opened. It may be damaged or use an unsupported codec. Try exporting it as JPEG.",
-      );
-    }
-    if (bitmap.width * bitmap.height > 80_000_000)
-      throw new Error(
-        "This photo exceeds 80 megapixels. Please resize it first.",
-      );
-    self.postMessage({ stage: "Cropping and finding the best file size…" });
-    const sourceWidth = bitmap.width,
-      sourceHeight = bitmap.height;
-    const thumb = new OffscreenCanvas(
-      Math.max(
-        1,
-        Math.round(
-          bitmap.width *
-            Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height)),
-        ),
-      ),
-      Math.max(
-        1,
-        Math.round(
-          bitmap.height *
-            Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height)),
-        ),
-      ),
+    bitmap = await (format === "heic"
+      ? decodeHeic(file)
+      : decodeOriented(file));
+  } catch {
+    throw new Error(
+      "This photo could not be opened. It may be damaged or use an unsupported codec. Try exporting it as JPEG.",
     );
-    thumb.getContext("2d").drawImage(bitmap, 0, 0, thumb.width, thumb.height);
-    const original = await thumb.convertToBlob({ type: "image/png" });
-    let source = bitmap;
-    if (options.rotation) {
-      const odd = options.rotation % 180 !== 0;
-      source = new OffscreenCanvas(
-        odd ? bitmap.height : bitmap.width,
-        odd ? bitmap.width : bitmap.height,
-      );
-      const ctx = source.getContext("2d");
-      ctx.translate(source.width / 2, source.height / 2);
-      ctx.rotate((options.rotation * Math.PI) / 180);
-      ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
-    }
-    const canvas = drawCrop(source, options);
-    const geometry = { width: source.width, height: source.height };
-    if (source !== bitmap) source.width = source.height = 1;
+  }
+  if (bitmap.width * bitmap.height > MAX_PIXELS) {
     bitmap.close();
-    bitmap = null;
-    const result = await compress(canvas);
-    self.postMessage({
-      result: { ...result, original, sourceWidth, sourceHeight, geometry },
-    });
+    throw new Error(
+      "This photo exceeds 80 megapixels. Please resize it first.",
+    );
+  }
+  return bitmap;
+}
+async function makeThumbnail(bitmap) {
+  const scale = Math.min(1, THUMB_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = new OffscreenCanvas(
+    Math.max(1, Math.round(bitmap.width * scale)),
+    Math.max(1, Math.round(bitmap.height * scale)),
+  );
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.convertToBlob({ type: "image/png" });
+}
+async function openPhoto(photoId, file) {
+  if (kept?.photoId === photoId) return kept;
+  kept?.bitmap.close();
+  kept = null;
+  const bitmap = await decode(file);
+  return { photoId, bitmap, original: await makeThumbnail(bitmap) };
+}
+async function render(source, options, preset) {
+  let detection = null,
+    edits = options;
+  if (options.detect) {
+    stage("Finding the best crop…");
+    detection = await findFocus(source, preset);
+    edits = {
+      ...options,
+      ...positionFor(
+        detection.focus,
+        source.width,
+        source.height,
+        preset,
+        options.zoom,
+      ),
+    };
+  }
+  stage("Cropping and finding the best file size…");
+  const canvas = drawCrop(source, preset, edits);
+  const stats = measurePhoto(
+    pixels(canvas, (STATS_WIDTH * canvas.height) / canvas.width),
+  );
+  return {
+    ...(await compress(canvas, preset)),
+    stats,
+    detection,
+    position: { x: edits.x, y: edits.y },
+    geometry: { width: source.width, height: source.height },
+  };
+}
+self.onmessage = async ({ data: { photoId, file, options, presetId } }) => {
+  let photo;
+  try {
+    photo = await openPhoto(photoId, file);
+    const { bitmap, original } = photo;
+    const source = rotateSource(bitmap, options.rotation);
+    const result = await render(source, options, getPreset(presetId));
+    if (source !== bitmap) source.width = source.height = 1;
+    const sourceSize = {
+      sourceWidth: bitmap.width,
+      sourceHeight: bitmap.height,
+    };
+    if (bitmap.width * bitmap.height <= MAX_KEPT_PIXELS) kept = photo;
+    else bitmap.close();
+    self.postMessage({ result: { ...result, ...sourceSize, original } });
   } catch (error) {
+    if (photo && photo !== kept) photo.bitmap.close();
     self.postMessage({
       error: error.message || "Something went wrong. Please try another photo.",
     });
-  } finally {
-    bitmap?.close();
   }
 };

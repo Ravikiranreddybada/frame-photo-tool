@@ -1,5 +1,7 @@
 # Crop editing and usability update
 
+> History of the first editing update. Edits now move live and reuse the decoded photo: see [ADR 008](decisions/008-presets-check-live-edit.md).
+
 The requested improvement is adjustable framing: drag with a mouse or touch, use arrow keys, or use horizontal/vertical sliders. Edits apply on release and the downloaded JPEG uses the selected source region. A direction with no available crop margin is disabled; zoom creates more room.
 
 Ten additional usability gaps addressed:

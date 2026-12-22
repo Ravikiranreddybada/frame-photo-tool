@@ -7,13 +7,15 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test tests/unit.test.js",
+    "test": "node --test tests/unit.test.js tests/smart-crop.test.js tests/features.test.js tests/basket-shot.test.js",
     "test:e2e": "playwright test",
     "check": "npm test && npm run build && npm run test:e2e",
     "format:check": "prettier --check index.html src tests/*.js playwright.config.js vite.config.js package.json"
   },
   "dependencies": {
-    "heic-to": "1.6.7"
+    "@vladmandic/face-api": "1.7.15",
+    "heic-to": "1.6.7",
+    "smartcrop": "2.0.5"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",

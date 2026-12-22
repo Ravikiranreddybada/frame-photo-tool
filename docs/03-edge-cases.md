@@ -19,4 +19,10 @@
 | Cancel | Terminate work, clear busy state | E2E |
 | Unsupported browser APIs | Clear upgrade message | E2E |
 | Repeated downloads | URL retained while preview visible | UI lifecycle; E2E reset |
+| Person at the edge of a landscape photo | Smart crop frames the face | Real-face E2E, both sides |
+| Group wider than the crop | Keep the largest face, report “1 of 2 faces” | Unit test |
+| Close-up and small faces | Two detection scales, merged | Real-face E2E |
+| Face model cannot load | Photo still finishes; the note and check say so | E2E |
+| No clear subject | Stay centered | E2E |
+| Preset change after editing | New shape, faces checked again, typed filename kept | E2E for shape and limits |
 | Multiple-file drop | Clear one-photo message | E2E |

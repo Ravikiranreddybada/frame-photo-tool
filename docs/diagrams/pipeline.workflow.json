@@ -1,0 +1,171 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Frame: from photo to finished file",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "page",
+      "label": "Page"
+    },
+    {
+      "id": "worker",
+      "label": "Worker, on the device"
+    },
+    {
+      "id": "stops",
+      "label": "Clear stops",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "choose",
+    "check",
+    "decode",
+    "smart",
+    "crop",
+    "compress",
+    "download"
+  ],
+  "nodes": [
+    {
+      "id": "choose",
+      "lane": "page",
+      "col": 0,
+      "type": "external",
+      "label": "Choose photo",
+      "sublabel": "drop, paste, pick",
+      "width": 140
+    },
+    {
+      "id": "check",
+      "lane": "worker",
+      "col": 0,
+      "type": "security",
+      "label": "Check file",
+      "sublabel": "real type + size",
+      "width": 140
+    },
+    {
+      "id": "decode",
+      "lane": "worker",
+      "col": 1,
+      "type": "backend",
+      "label": "Decode upright",
+      "sublabel": "HEIC, JPEG, PNG",
+      "width": 156
+    },
+    {
+      "id": "smart",
+      "lane": "worker",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Smart crop",
+      "sublabel": "face, then subject",
+      "width": 140
+    },
+    {
+      "id": "crop",
+      "lane": "worker",
+      "col": 3,
+      "type": "backend",
+      "label": "Crop to preset",
+      "sublabel": "exact, no enlarging",
+      "width": 156
+    },
+    {
+      "id": "compress",
+      "lane": "worker",
+      "col": 4,
+      "type": "backend",
+      "label": "Compress",
+      "sublabel": "best quality that fits",
+      "width": 140
+    },
+    {
+      "id": "download",
+      "lane": "page",
+      "col": 5,
+      "type": "frontend",
+      "label": "Check, save",
+      "sublabel": "clean JPEG",
+      "width": 140
+    },
+    {
+      "id": "edit",
+      "lane": "page",
+      "col": 3,
+      "type": "frontend",
+      "label": "Live edit",
+      "sublabel": "applied on release",
+      "width": 148
+    },
+    {
+      "id": "reject",
+      "lane": "stops",
+      "col": 0,
+      "type": "security",
+      "label": "Bad file: stop",
+      "sublabel": "last result is kept",
+      "width": 156
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "choose",
+      "to": "check",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "check",
+      "to": "decode",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "decode",
+      "to": "smart",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "smart",
+      "to": "crop",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "crop",
+      "to": "compress",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "compress",
+      "to": "download",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "edit",
+      "to": "crop",
+      "variant": "dashed",
+      "role": "branch"
+    },
+    {
+      "id": "e8",
+      "from": "check",
+      "to": "reject",
+      "variant": "security",
+      "role": "error"
+    }
+  ]
+}
