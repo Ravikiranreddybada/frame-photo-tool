@@ -19,8 +19,12 @@ const upload = async (
   name = "photo.jpg",
   mimeType = "image/jpeg",
 ) => page.locator("#file-input").setInputFiles({ name, mimeType, buffer });
-const ready = async (page) =>
-  expect(page.locator("#download")).toBeVisible({ timeout: 60000 });
+const ready = async (page) => {
+  await expect(page.locator("#download")).toBeVisible({ timeout: 60000 });
+  await expect(page.locator("#download")).toHaveAttribute("href", /^blob:/, {
+    timeout: 60000,
+  });
+};
 async function output(page) {
   const event = page.waitForEvent("download");
   await page.locator("#download").click();
@@ -244,4 +248,107 @@ test("cancel stops processing and unsupported browser is explained", async ({
   });
   await upload(page, await image());
   await expect(page.locator("#error")).toContainText("recent version");
+});
+
+async function slider(page, id, value) {
+  await page.locator(id).evaluate((el, value) => {
+    el.value = value;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }, String(value));
+  await expect(page.locator("#download")).toHaveAttribute("href", /^blob:/);
+}
+const stripes = () =>
+  sharp(
+    Buffer.from(
+      '<svg width="1200" height="600"><rect width="400" height="600" fill="red"/><rect x="400" width="400" height="600" fill="green"/><rect x="800" width="400" height="600" fill="blue"/></svg>',
+    ),
+  )
+    .png()
+    .toBuffer();
+test("crop controls change downloaded pixels, zoom, rotate, and reset", async ({
+  page,
+}) => {
+  await upload(page, await stripes(), "stripes.png", "image/png");
+  await ready(page);
+  await slider(page, "#crop-x", 0);
+  let result = await output(page);
+  let pixel = await sharp(result.buffer).resize(1, 1).raw().toBuffer();
+  expect(pixel[0]).toBeGreaterThan(240);
+  expect(pixel[2]).toBeLessThan(10);
+  await slider(page, "#crop-x", 100);
+  result = await output(page);
+  pixel = await sharp(result.buffer).resize(1, 1).raw().toBuffer();
+  expect(pixel[2]).toBeGreaterThan(240);
+  await slider(page, "#crop-zoom", 2);
+  expect(await sharp((await output(page)).buffer).metadata()).toMatchObject({
+    width: 200,
+    height: 300,
+  });
+  await page.locator("#rotate").click();
+  await expect(page.locator("#download")).toHaveAttribute("href", /^blob:/);
+  await expect(page.locator("#result-dimensions")).toHaveText("300 × 450 px");
+  await page.locator("#reset-edits").click();
+  await expect(page.locator("#result-dimensions")).toHaveText("400 × 600 px");
+  await expect(page.locator("#crop-x")).toHaveValue("50");
+});
+test("original comparison, filename, metadata, recovery, paste, and result shortcut", async ({
+  page,
+}) => {
+  await upload(page, await image(), "sample.jpg");
+  await ready(page);
+  await expect(page.locator("#source-info")).toContainText("900 × 600");
+  await expect(page.locator("#size-comparison")).not.toBeEmpty();
+  await expect(page.locator("#resolution-warning")).toBeVisible();
+  const cropped = await page.locator("#preview").getAttribute("src");
+  await page.locator("#compare").click();
+  await expect(page.locator("#preview")).not.toHaveAttribute("src", cropped);
+  await page.locator("#compare").click();
+  await expect(page.locator("#preview")).toHaveAttribute("src", cropped);
+  await page.locator("#filename").fill("my:photo.jpg");
+  expect((await output(page)).download.suggestedFilename()).toBe(
+    "my_photo.jpg",
+  );
+  await upload(page, Buffer.from("bad"));
+  await expect(page.locator("#error")).toBeVisible();
+  await expect(page.locator("#download")).toHaveAttribute("href", cropped);
+  await page.locator("#view-result").click();
+  await expect(page.locator("#photo-result")).toBeFocused();
+  const bytes = [...(await image("png", 400, 600))];
+  await page.evaluate((bytes) => {
+    const data = new DataTransfer();
+    data.items.add(
+      new File([new Uint8Array(bytes)], "pasted.png", { type: "image/png" }),
+    );
+    document.body.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData: data, bubbles: true }),
+    );
+  }, bytes);
+  await expect(page.locator("#download")).toHaveAttribute(
+    "download",
+    "pasted-4x6.jpg",
+  );
+});
+test("pointer and keyboard reposition the crop and output stays bounded", async ({
+  page,
+}) => {
+  await upload(page, await stripes(), "stripes.png", "image/png");
+  await ready(page);
+  const preview = page.locator("#preview");
+  await preview.focus();
+  await preview.press("ArrowLeft");
+  await expect
+    .poll(async () => Number(await page.locator("#crop-x").inputValue()))
+    .toBe(55);
+  await expect(page.locator("#download")).toHaveAttribute("href", /^blob:/);
+  const box = await preview.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2);
+  await page.mouse.up();
+  await expect(page.locator("#download")).toHaveAttribute("href", /^blob:/);
+  expect(Number(await page.locator("#crop-x").inputValue())).toBeLessThan(55);
+  const { buffer } = await output(page);
+  const meta = await sharp(buffer).metadata();
+  expect(meta.width * 3).toBe(meta.height * 2);
+  expect(buffer.length).toBeLessThan(2_000_000);
 });

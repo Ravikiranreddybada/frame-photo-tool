@@ -1,4 +1,9 @@
-# Local verification — 22 December 2026
+# Verification — 22 December 2026
+
+## Crop editing update
+
+11 unit tests and 26 browser scenarios passed locally across Chromium and iPhone viewport WebKit. New tests inspect crop pixels, zoom/rotation dimensions, reset, keyboard/pointer movement, comparison, renamed downloads, failed-replacement recovery, clipboard paste, and result navigation. Accessibility scans passed with the expanded editor. Build and formatting passed. Physical-device testing is still pending. The original release also passed its full GitHub Actions suite, including Firefox.
+
 
 ## Public deployment verification
 

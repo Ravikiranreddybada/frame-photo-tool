@@ -481,3 +481,98 @@ footer {
     transition: none !important;
   }
 }
+#crop-controls {
+  border: 0;
+  border-top: 1px solid #c5cebe;
+  padding: 16px 0 0;
+  margin: 20px 0 12px;
+  min-width: 0;
+}
+#crop-controls legend {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 0 8px 0 0;
+}
+#crop-help,
+.detail {
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+#crop-controls label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-top: 8px;
+}
+#crop-controls input {
+  width: 100%;
+  min-height: 36px;
+  accent-color: #244d3d;
+}
+.edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.edit-actions button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #899783;
+  border-radius: 6px;
+  background: #fffefa;
+  color: #263e34;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+button:disabled,
+input:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#preview {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#preview:active {
+  cursor: grabbing;
+}
+#preview:focus-visible,
+.edit-actions button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #244d3d;
+  outline-offset: 4px;
+}
+.filename-label {
+  display: block;
+  font-size: 12px;
+  margin: 16px 0 6px;
+}
+#filename {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #899783;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  margin-bottom: 12px;
+  background: #fffefa;
+  color: #263e34;
+}
+#download[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: wait;
+}
+#resolution-warning {
+  border-left: 3px solid #98743a;
+  padding-left: 10px;
+}
+#view-result {
+  margin-left: 0;
+  min-height: 44px;
+}

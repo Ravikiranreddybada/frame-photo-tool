@@ -6,7 +6,7 @@
 | JPEG orientation 1–8 | Native normalize once before crop | Output pixels against Sharp reference |
 | Sideways 10 MB iPhone HEIC | libheif container transform; same compression pipeline | Physical-device checklist still required |
 | Renamed text, SVG, GIF, AVIF, RAW | Clear unsupported message | Invalid-input E2E, signature unit tests |
-| Empty or corrupt JPEG | Error; no stale download | E2E |
+| Empty or corrupt JPEG | Error; preserve the last successful result if one exists | E2E |
 | Over 30 MB | Reject before reading full content | E2E |
 | Declared oversized dimensions | Reject before raster decode | Header unit tests |
 | Large noisy photo | Bounded quality search/downscale | Real JPEG output byte/dimension E2E |

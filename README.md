@@ -2,7 +2,7 @@
 
 **[Open the live app](https://frame-photo-tool.vercel.app)** · [GitHub repository](https://github.com/Ravikiranreddybada/frame-photo-tool)
 
-A complete static photo tool: choose or drop a JPEG, PNG, WebP, or HEIC/HEIF photo, automatically center-crop to 4:6 portrait, and download a JPEG strictly under **2,000,000 bytes**. Photos are processed locally in a cancellable worker. No accounts, API, uploads, analytics, or external fonts.
+A complete static photo tool: choose or drop a JPEG, PNG, WebP, or HEIC/HEIF photo, adjust a 4:6 portrait crop, and download a JPEG strictly under **2,000,000 bytes**. Photos are processed locally in a cancellable worker. No accounts, API, uploads, analytics, or external fonts.
 
 ## Run
 
@@ -33,15 +33,21 @@ Firefox could not start on this machine (“Could not find profile folder”), i
 
 ## Product behavior
 
-- Exact integer 2:3 output dimensions; centered crop, no upscaling.
+- Exact integer 2:3 output dimensions; adjustable crop with drag, touch, arrow keys, and position sliders; no upscaling.
 - Maximum output edge 3,999 px, with further resizing if needed.
 - JPEG quality starts at 0.92; a bounded binary search stops at 0.50. If that is still too large, dimensions shrink, then quality search restarts.
 - Target ≤1.9 MB; final output is checked to be JPEG and strictly under 2 MB.
 - Native EXIF orientation is applied exactly once before crop calculation. HEIC container transforms are handled by libheif.
 - White background for transparency; source EXIF/GPS metadata is not copied.
 - Files over 30 MB or declared dimensions over 80 MP / 40,000 px per side are rejected.
-- Animation, GIF, SVG, AVIF, RAW, batch conversion, and manual crop adjustments are out of scope. Multi-image HEIC uses its primary image.
+- Animation, GIF, SVG, AVIF, RAW, and batch conversion are out of scope. Multi-image HEIC uses its primary image.
 - New uploads, Cancel, and Start over terminate work. A 120-second timeout handles stalled decoders. Download URLs live only while the current preview is displayed and are revoked on replacement/reset/page exit, allowing repeated downloads.
+
+## Editing and usability
+
+Drag the result or use arrow keys and sliders to reposition the crop. Zoom up to 3×, rotate in 90° steps, reset edits, and compare with the original. Changes are rendered on release; downloading is disabled while updating. Each edit decodes the retained original again to avoid accumulating JPEG compression artifacts.
+
+Paste a copied image, customize its download filename, see original dimensions and file-size savings, and get a warning for small output. Invalid replacement files preserve the last successful result. “View your photo” jumps to the result on smaller screens. The original comparison is a downscaled preview, not a full-resolution inspection tool.
 
 ## Architecture & tradeoffs
 
@@ -67,7 +73,7 @@ PLAYWRIGHT_BASE_URL=https://frame-photo-tool.vercel.app npx playwright test test
 
 ## Verification result
 
-10 unit tests and 31 distinct browser checks passed across Chromium, WebKit, and iPhone viewport runs. Build, formatting, and dependency audit passed. Firefox could not launch locally; actual phone checks remain pending. See [verification record](docs/test-results/verification.md).
+The original release passed 10 unit tests and 31 browser checks locally, and its full GitHub Actions suite passed (including Firefox). The editing update adds geometry and browser regression tests. Firefox cannot launch on this Mac; physical-phone checks remain pending. See [verification record](docs/test-results/verification.md).
 
 ## Documentation
 
