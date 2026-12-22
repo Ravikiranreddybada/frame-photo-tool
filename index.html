@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5f0" />
+    <meta
+      name="description"
+      content="Crop a photo to 4:6 and compress it under 2 MB. Private, free, and entirely in your browser."
+    />
+    <title>Frame — Photo crop & compress</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="./" aria-label="Frame home"
+        ><span class="brand-mark" aria-hidden="true"></span>frame<span
+          class="brand-period"
+          >.</span
+        ></a
+      ><span class="header-note">A little tool for the perfect fit.</span
+      ><span class="privacy-label">Processed on your device</span>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">PHOTO CROP & COMPRESS</p>
+        <h1>Your photo.<br /><span>Just the right size.</span></h1>
+        <p class="lede">
+          A clean 4:6 crop. Less than 2 MB.<br />Ready to go, in a few seconds.
+        </p>
+      </section>
+      <section class="workspace" aria-label="Photo workspace">
+        <div class="editor">
+          <div class="panel-heading">
+            <h2>Start with a photo</h2>
+            <span>01 / UPLOAD</span>
+          </div>
+          <div id="drop-zone" class="drop-zone">
+            <div class="photo-symbol" aria-hidden="true"><span></span></div>
+            <h3>Drop your photo here</h3>
+            <p>or choose one from your device</p>
+            <label class="upload-button" for="file-input"
+              >Choose photo <span aria-hidden="true">↗</span
+              ><input
+                id="file-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+            /></label>
+            <p class="formats">JPG, PNG, WebP, HEIC · Up to 30 MB</p>
+          </div>
+          <div class="settings">
+            <div>
+              <span class="setting-label">CROP RATIO</span
+              ><strong>4 : 6 <small>Portrait</small></strong>
+            </div>
+            <div>
+              <span class="setting-label">FILE SIZE</span
+              ><strong>&lt; 2 MB <small>JPEG</small></strong>
+            </div>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite">
+            Everything happens here. Your photo stays yours.
+          </p>
+          <p id="error" class="error" role="alert" hidden></p>
+          <button id="cancel" class="text-button" hidden>
+            Cancel processing
+          </button>
+        </div>
+        <div class="preview-panel">
+          <div class="panel-heading">
+            <h2>Your finished photo</h2>
+            <span id="preview-label">02 / PREVIEW</span>
+          </div>
+          <div id="preview-stage" class="preview-stage">
+            <div id="placeholder" class="placeholder">
+              <div class="crop-frame"><span>4:6</span></div>
+              <p>
+                A little less around the edges.<br />A lot more ready to share.
+              </p>
+            </div>
+            <img
+              id="preview"
+              alt="Your photo, cropped to a 4:6 portrait"
+              hidden
+            />
+          </div>
+          <div id="result" class="result" hidden>
+            <div class="result-meta">
+              <strong id="result-size"></strong
+              ><span id="result-dimensions"></span>
+            </div>
+            <a id="download" class="download-button"
+              >Download photo <span aria-hidden="true">↓</span></a
+            ><button id="reset" class="text-button">Start over</button>
+          </div>
+          <p id="preview-hint" class="preview-hint">
+            Your cropped photo will appear here
+          </p>
+        </div>
+      </section>
+      <section class="how" aria-label="How it works">
+        <h2>One photo. Three small steps.</h2>
+        <ol>
+          <li>
+            <span>01</span>
+            <div>
+              <h3>Choose your photo</h3>
+              <p>
+                Phone photo or camera export. Even your iPhone’s HEIC files.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span>02</span>
+            <div>
+              <h3>We find the fit</h3>
+              <p>
+                Centered to 4:6, with the file size kept comfortably under 2 MB.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span>03</span>
+            <div>
+              <h3>Make it yours</h3>
+              <p>Download a fresh JPEG. No account. No extra steps.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <details>
+        <summary>A few things to know</summary>
+        <p>
+          The crop is centered automatically, so check the preview before
+          downloading. Transparency becomes white. Very large photos may be
+          resized; small photos are never enlarged. Animated images, SVG, RAW,
+          and AVIF aren’t supported. Output is a static JPEG with source
+          metadata removed.
+        </p>
+        <p>
+          Photos never leave this device. The HEIC decoder loads from this site
+          only when needed. Professional CMYK colors may differ after browser
+          conversion.
+        </p>
+      </details>
+    </main>
+    <footer>
+      <span class="footer-brand">frame.</span><span>Less file. More photo.</span
+      ><span>Private by design.</span>
+    </footer>
+    <script type="module" src="/src/js/main.js"></script>
+  </body>
+</html>

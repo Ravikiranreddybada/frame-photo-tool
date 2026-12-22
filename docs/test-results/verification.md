@@ -1,0 +1,26 @@
+# Local verification — 22 December 2026
+
+## Public deployment verification
+
+Deployed with Vercel CLI to the Hobby account: https://frame-photo-tool.vercel.app.
+Unauthenticated HTTP request returned 200. Eight live browser checks passed in 17.3 seconds across Chromium and iPhone viewport WebKit: JPEG crop/download/reset, transparent PNG and WebP, keyboard/accessibility/responsive layout, and real HEIC decoding with the lazy-loaded codec. Downloaded JPEG bytes and exact crop ratio were checked. No photo uploads were observed. These are deployment smoke checks in addition to the local results below.
+
+## Local suite
+
+- Production build: passed.
+- Unit tests: 10 passed.
+- Formatting check: passed.
+- Dependency audit: 0 known vulnerabilities.
+- Chromium: 11 passed, including a real HEIC fixture, all eight JPEG EXIF orientations, actual downloaded bytes, compression, accessibility, and a 40 MP input.
+- Desktop WebKit: all 10 application scenarios passed across the full run and the keyboard/accessibility retest.
+- iPhone viewport WebKit: all 10 application scenarios passed across the full run and keyboard/accessibility retest. This is emulation, not a physical phone.
+- Total: 31 distinct browser checks passed across these runs; two CPU-throttling cases are intentionally skipped outside Chromium.
+- Keyboard retest: Chromium, WebKit, and mobile all passed; macOS WebKit uses Option-Tab for full control navigation.
+- Firefox: blocked before app load by the local browser's “Could not find profile folder” launch failure. Tests remain enabled for CI.
+- Physical iPhone and Android checks: pending; see `tests/manual-test-plan.md`.
+
+The 40 MP Chromium test uses DevTools 4× CPU throttling; this affects the main thread and must not be interpreted as a calibrated slowdown of decoder workers or real low-end-phone performance. The source image is synthetic and easy to compress; a separate noisy image tests the encoder's size search. No real-device memory guarantee is implied.
+
+Desktop screenshot: `desktop.png`. Its orange rectangle is an intentionally solid-color generated image used for pixel assertions, not missing product artwork.
+
+The first runs found and resolved helper/result text contrast violations. A parallel rerun also hit host-load timeouts; serial runs completed. The final accessibility rerun passed in all three available configurations with no axe violations. Mobile screenshot: `mobile.png`.

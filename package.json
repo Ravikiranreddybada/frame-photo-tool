@@ -1,0 +1,25 @@
+{
+  "name": "frame-photo-tool",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/unit.test.js",
+    "test:e2e": "playwright test",
+    "check": "npm test && npm run build && npm run test:e2e",
+    "format:check": "prettier --check index.html src tests/*.js playwright.config.js vite.config.js package.json"
+  },
+  "dependencies": {
+    "heic-to": "1.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.1",
+    "@playwright/test": "^1.58.2",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "vite": "^8.0.0"
+  }
+}
