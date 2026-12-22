@@ -6,6 +6,7 @@
   --green: #254e3d;
   --muted: #58675f;
   --line: #dce0d7;
+  --gutter: 18px;
 }
 * {
   box-sizing: border-box;
@@ -116,6 +117,9 @@ h1 span {
 .preview-panel {
   padding: 28px;
 }
+.editor {
+  container-type: inline-size;
+}
 .preview-panel {
   background: #edf0e7;
   border-left: 1px solid #d8ddd2;
@@ -125,6 +129,7 @@ h1 span {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  min-height: 28px;
   margin-bottom: 23px;
 }
 .panel-heading h2 {
@@ -133,6 +138,7 @@ h1 span {
   margin: 0;
 }
 .panel-heading > span {
+  white-space: nowrap;
   font-size: 9px;
   letter-spacing: 1.2px;
   color: #62715e;
@@ -428,6 +434,10 @@ footer {
     height: 75px;
     gap: 12px;
   }
+  .site-header,
+  footer {
+    margin: 0 var(--gutter);
+  }
   .header-note {
     display: none;
   }
@@ -438,7 +448,7 @@ footer {
     font-size: 28px;
   }
   main {
-    padding: 34px 18px;
+    padding: 34px var(--gutter);
   }
   .intro {
     margin-bottom: 26px;
@@ -476,6 +486,12 @@ footer {
     gap: 16px;
   }
 }
+@media (min-width: 721px) and (max-width: 1100px) {
+  .site-header,
+  footer {
+    margin: 0 28px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -507,7 +523,8 @@ footer {
 }
 #crop-controls input {
   width: 100%;
-  min-height: 36px;
+  margin: 0;
+  min-height: 44px;
   accent-color: #244d3d;
 }
 .smart-note {
@@ -656,6 +673,7 @@ input:focus-visible {
 }
 .shot-court {
   position: relative;
+  container-type: inline-size;
 }
 .shot-only,
 .hoop,
@@ -663,7 +681,11 @@ input:focus-visible {
   display: none;
 }
 .shot-court.game-on {
-  padding-bottom: 240px;
+  padding-bottom: 104px;
+}
+/* The throwing space opens only while a photo card waits under the hoop. */
+.shot-court.game-on.has-card {
+  padding-bottom: 260px;
 }
 .shot-court.game-on .shot-only {
   display: inline;
@@ -734,7 +756,7 @@ input:focus-visible {
 .plus-one {
   position: absolute;
   z-index: 4;
-  right: -46px;
+  right: -40px;
   top: -84px;
   font-size: 30px;
   font-weight: 800;
@@ -1095,8 +1117,56 @@ input:focus-visible {
     animation-iteration-count: 1 !important;
   }
 }
-@media (max-width: 560px) {
+@container (max-width: 480px) {
   .shot-card {
     left: 5%;
+  }
+}
+.drop-zone > p {
+  text-wrap: balance;
+}
+@media (max-width: 720px) {
+  /* Under 16px, iPhone Safari zooms the page when a field gets focus. */
+  #preset,
+  #filename {
+    font-size: 16px;
+  }
+  .wordmark,
+  summary,
+  .text-button {
+    min-height: 44px;
+  }
+  summary {
+    line-height: 44px;
+  }
+}
+@media (max-width: 400px) {
+  :root {
+    --gutter: 12px;
+  }
+  main {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+  h1 {
+    font-size: 10.5vw;
+  }
+  .editor,
+  .preview-panel {
+    padding: 18px 14px;
+  }
+}
+/* Progress moves under the file name, so the name stays readable. */
+@container (max-width: 380px) {
+  .upload-row {
+    grid-template-columns: auto 1fr auto;
+  }
+  .row-progress {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .row-check {
+    grid-row: 1;
+    grid-column: 3;
   }
 }
