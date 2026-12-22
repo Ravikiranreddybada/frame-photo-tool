@@ -16,6 +16,23 @@ const CELEBRATE_MS = 950;
 const RETURN_MS = 360;
 const SPIN_PER_SPEED = 0.0035;
 const DOT_COLOR = "224, 121, 58";
+const LEARNED_KEY = "frame.shotLearned";
+
+function hasLearned() {
+  try {
+    return localStorage.getItem(LEARNED_KEY) === "yes";
+  } catch {
+    return false;
+  }
+}
+
+function markLearned() {
+  try {
+    localStorage.setItem(LEARNED_KEY, "yes");
+  } catch {
+    // Not saved: the nudge just shows again next visit.
+  }
+}
 
 /** Short type label for the card badge, from the file name or MIME type. */
 export function fileBadge(file) {
@@ -30,21 +47,31 @@ export function fileBadge(file) {
  *   thumb:HTMLImageElement, badge:HTMLElement, name:HTMLElement,
  *   dots:HTMLCanvasElement, rim:Element, net:Element, plusOne:HTMLElement,
  *   actions:HTMLElement, help:HTMLElement, auto:HTMLButtonElement,
- *   skip:HTMLButtonElement, remove:HTMLButtonElement,
+ *   skip:HTMLButtonElement,
  *   say:(text:string)=>void}} ui
  */
 export function createShotGame(ui) {
   const ctx = ui.dots.getContext("2d");
   let shot = null; // { file, url, resolve, world, aim, ball, frame, timers }
 
+  // Where the photo sheet rests, from layout boxes, so the teach animation
+  // (which only moves it visually) never shifts the aim.
+  function restingSheet(court) {
+    const sheet = ui.card.querySelector(".card-sheet");
+    const box = ui.card.getBoundingClientRect();
+    return {
+      x: box.left + box.width / 2 - court.left,
+      y: box.top + sheet.offsetTop + sheet.offsetHeight / 2 - court.top,
+      width: sheet.offsetWidth,
+      height: sheet.offsetHeight,
+    };
+  }
+
   function measure() {
     const court = ui.court.getBoundingClientRect();
-    const card = ui.card.querySelector(".card-sheet").getBoundingClientRect();
     const rim = ui.rim.getBoundingClientRect();
-    const start = {
-      x: card.left + card.width / 2 - court.left,
-      y: card.top + card.height / 2 - court.top,
-    };
+    const card = restingSheet(court);
+    const start = { x: card.x, y: card.y };
     return createWorld({
       width: court.width,
       height: court.height,
@@ -100,6 +127,21 @@ export function createShotGame(ui) {
     if (shot) shot = { ...shot, timers: [...shot.timers, id] };
   }
 
+  // A faint example arc, so first-time users see where the photo should go.
+  function showGhost() {
+    if (!shot || shot.ball || shot.aim) return;
+    sizeDots();
+    const world = measure();
+    shot = { ...shot, world };
+    drawDots(world.start, perfectShot(world), world);
+    ui.dots.classList.add("ghost");
+  }
+
+  function hideGhost() {
+    ui.dots.classList.remove("ghost");
+    clearDots();
+  }
+
   function showWaiting(visible) {
     ui.card.hidden = !visible;
     ui.actions.hidden = !visible;
@@ -114,9 +156,15 @@ export function createShotGame(ui) {
     timers.forEach(clearTimeout);
     URL.revokeObjectURL(url);
     shot = null;
-    clearDots();
+    hideGhost();
     showWaiting(false);
-    ui.card.classList.remove("flying", "sinking", "grabbed", "returning");
+    ui.card.classList.remove(
+      "flying",
+      "sinking",
+      "grabbed",
+      "returning",
+      "teach",
+    );
     placeCard(0, 0);
     ui.thumb.removeAttribute("src");
     resolve(result);
@@ -141,6 +189,7 @@ export function createShotGame(ui) {
   }
 
   function scored() {
+    markLearned();
     celebrate();
     ui.say(`Swish! +1. Opening ${shot.file.name}…`);
     ui.card.classList.add("sinking");
@@ -152,7 +201,10 @@ export function createShotGame(ui) {
     ui.card.classList.remove("flying");
     placeCard(0, 0, 0, true);
     shot = { ...shot, ball: null };
-    later(() => ui.card.classList.remove("returning"), RETURN_MS);
+    later(() => {
+      ui.card.classList.remove("returning");
+      showGhost();
+    }, RETURN_MS);
   }
 
   function frame(last) {
@@ -178,8 +230,8 @@ export function createShotGame(ui) {
 
   function shoot(velocity, from = shot.world.start) {
     if (!shot || shot.ball) return;
-    clearDots();
-    ui.card.classList.remove("grabbed", "returning");
+    hideGhost();
+    ui.card.classList.remove("grabbed", "returning", "teach");
     ui.card.classList.add("flying");
     const spin = velocity.vx * SPIN_PER_SPEED;
     shot = {
@@ -204,9 +256,11 @@ export function createShotGame(ui) {
     } catch {
       // Some synthetic or stale pointers cannot be captured; aim still works.
     }
+    hideGhost();
     sizeDots();
     const aim = { id: event.pointerId, x: event.clientX, y: event.clientY };
     shot = { ...shot, world: measure(), aim };
+    ui.card.classList.remove("teach");
     ui.card.classList.add("grabbed");
   });
   ui.card.addEventListener("pointermove", (event) => {
@@ -233,6 +287,7 @@ export function createShotGame(ui) {
     shot = { ...shot, aim: null };
     clearDots();
     placeCard(0, 0, 0, true);
+    later(showGhost, RETURN_MS);
     if (!cancelled) ui.say("Pull the photo back further, then let go.");
   }
   ui.card.addEventListener("pointerup", (event) => release(event, false));
@@ -247,9 +302,8 @@ export function createShotGame(ui) {
   });
   ui.auto.addEventListener("click", shootForMe);
   ui.skip.addEventListener("click", () => end("skipped"));
-  ui.remove.addEventListener("click", () => end("removed"));
   window.addEventListener("resize", () => {
-    if (shot && !shot.ball) clearDots();
+    if (shot && !shot.ball && !shot.aim) showGhost();
   });
 
   /**
@@ -278,7 +332,9 @@ export function createShotGame(ui) {
         `${file.name || "Photo"}. Press Enter to shoot it into the hoop.`,
       );
       showWaiting(true);
-      ui.say("Grab your photo, pull back, and let go into the hoop.");
+      ui.card.classList.toggle("teach", !hasLearned());
+      ui.say("Your photo is ready. Shoot it into the hoop to open it.");
+      requestAnimationFrame(showGhost);
       ui.card.focus({ preventScroll: true });
       // Bring the card and the space to throw it into view.
       const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;

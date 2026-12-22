@@ -46,11 +46,17 @@ async function court(page) {
       const { left, top, width, height } = el.getBoundingClientRect();
       return { left, top, width, height };
     });
-  const [area, card, rim] = await Promise.all([
-    box("#shot-court"),
-    box("#shot-card .card-sheet"),
-    box("#hoop-rim"),
-  ]);
+  const [area, rim] = await Promise.all([box("#shot-court"), box("#hoop-rim")]);
+  const card = await page.locator("#shot-card").evaluate((el) => {
+    const sheet = el.querySelector(".card-sheet");
+    const b = el.getBoundingClientRect();
+    return {
+      left: b.left + b.width / 2 - sheet.offsetWidth / 2,
+      top: b.top + sheet.offsetTop,
+      width: sheet.offsetWidth,
+      height: sheet.offsetHeight,
+    };
+  });
   const start = {
     x: card.left + card.width / 2 - area.left,
     y: card.top + card.height / 2 - area.top,
@@ -175,15 +181,6 @@ test("Skip opens the photo without a shot", async ({ page }) => {
   await opened(page);
 });
 
-test("Remove clears the card and opens nothing", async ({ page }) => {
-  await choose(page);
-  await page.locator("#remove-shot").click();
-  await expect(page.locator("#shot-card")).toBeHidden();
-  await expect(page.locator("#status")).toHaveText(/Photo removed/);
-  await expect(page.locator("#result")).toBeHidden();
-  await expect(page.locator("#upload-row")).toBeHidden();
-});
-
 test("dropping a file lands straight in the basket", async ({ page }) => {
   const bytes = [...(await photo())];
   await page.locator("#drop-zone").evaluate((el, data) => {
@@ -214,17 +211,30 @@ test("two shots count up, and the counter survives Start over", async ({
   await expect(page.locator("#upload-count")).toHaveText("2");
 });
 
-test("mode off: no hoop, the photo opens at once, and it is remembered", async ({
+test("first-time help: hint, example arc, and a nudge until the first basket", async ({
   page,
 }) => {
-  await page.locator("#game-mode").uncheck();
-  await expect(page.locator(".hoop-rim")).toBeHidden();
+  await expect(page.locator("#game-mode")).toHaveCount(0);
+  await expect(page.locator("#remove-shot")).toHaveCount(0);
   await choose(page);
-  await expect(page.locator("#shot-card")).toBeHidden();
+  await expect(page.locator(".card-hint")).toHaveText(/Pull back, let go/);
+  await expect(page.locator("#shot-dots")).toHaveClass(/ghost/);
+  await expect(page.locator("#shot-card")).toHaveClass(/teach/);
+  await page.locator("#auto-shot").click();
   await opened(page);
-  expect(
-    await page.evaluate(() => localStorage.getItem("frame.basketShot")),
-  ).toBe("off");
+  await choose(page, "again.jpg");
+  await expect(page.locator("#shot-card")).not.toHaveClass(/teach/);
+  await expect(page.locator("#shot-dots")).toHaveClass(/ghost/);
+});
+
+test("a newer photo replaces the waiting card", async ({ page }) => {
+  await choose(page, "first.jpg");
+  await choose(page, "second.jpg");
+  await expect(page.locator("#shot-name")).toHaveText("second.jpg");
+  await expect(page.locator("#result")).toBeHidden();
+  await page.locator("#skip-shot").click();
+  await opened(page);
+  await expect(page.locator("#row-name")).toHaveText("second.jpg");
 });
 
 test("touch: a finger swipe can take the shot", async ({ page }, testInfo) => {

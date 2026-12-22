@@ -307,7 +307,6 @@ const game = createShotGame({
   help: $("shot-tip"),
   auto: $("auto-shot"),
   skip: $("skip-shot"),
-  remove: $("remove-shot"),
   say: (text) => {
     $("shot-tip").textContent = text;
   },
@@ -315,30 +314,16 @@ const game = createShotGame({
 $("shot-thumb").addEventListener("error", () => {
   $("shot-thumb").removeAttribute("src");
 });
-function storedGameMode() {
+// Take-the-shot is the normal way in. Tests can turn it off with this key.
+function gameMode() {
   try {
-    const saved = localStorage.getItem(GAME_KEY);
-    if (saved) return saved === "on";
+    return localStorage.getItem(GAME_KEY) !== "off";
   } catch {
-    // Storage can be blocked; fall back to the default below.
+    return true;
   }
-  return !matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-function syncGameMode() {
-  const on = $("game-mode").checked;
-  $("shot-court").classList.toggle("game-on", on);
-  if (!on && game.waiting) game.skip();
-}
-$("game-mode").checked = storedGameMode();
-syncGameMode();
-$("game-mode").addEventListener("change", () => {
-  syncGameMode();
-  try {
-    localStorage.setItem(GAME_KEY, $("game-mode").checked ? "on" : "off");
-  } catch {
-    // Not saved, but the choice still works for this visit.
-  }
-});
+const playing = gameMode();
+$("shot-court").classList.toggle("game-on", playing);
 function openPhoto(file) {
   row.start(file);
   processFile(file);
@@ -346,7 +331,6 @@ function openPhoto(file) {
 // Every way in goes through here. A drop lands straight in the basket;
 // a chosen or pasted photo waits under the hoop for the shot.
 async function startFile(file, dropped = false) {
-  const playing = $("game-mode").checked;
   if (!playing || busy || dropped) {
     if (playing) game.cancel();
     if (playing && dropped) game.celebrate();
@@ -355,12 +339,8 @@ async function startFile(file, dropped = false) {
   }
   $("error").hidden = true;
   const result = await game.offer(file);
-  if (result === "removed") {
-    if (!busy)
-      $("status").textContent = "Photo removed. Choose another one any time.";
-    return;
-  }
-  openPhoto(file);
+  // "removed" means a newer photo took this card's place, or Start over.
+  if (result !== "removed") openPhoto(file);
 }
 $("file-input").addEventListener("change", (event) => {
   const file = event.target.files[0];

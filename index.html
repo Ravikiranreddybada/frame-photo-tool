@@ -96,7 +96,10 @@
                   aria-hidden="true"
                 ></span
                 ><span id="shot-badge" class="card-badge">JPG</span></span
-              ><span id="shot-name" class="card-name"></span>
+              ><span id="shot-name" class="card-name"></span
+              ><span class="card-hint" aria-hidden="true"
+                ><span class="hint-hand">✋</span> Pull back, let go ↗</span
+              >
             </button>
           </div>
           <p
@@ -108,8 +111,7 @@
           ></p>
           <div id="shot-actions" class="shot-actions" hidden>
             <button id="auto-shot" type="button">Shoot for me</button
-            ><button id="skip-shot" type="button">Skip, just open it</button
-            ><button id="remove-shot" type="button">Remove</button>
+            ><button id="skip-shot" type="button">Skip, just open it</button>
           </div>
           <div id="upload-row" class="upload-row" data-state="working" hidden>
             <span class="row-file"
@@ -128,10 +130,6 @@
             ></span>
             <span class="row-check" aria-hidden="true">✓</span>
           </div>
-          <label class="game-toggle" for="game-mode"
-            ><input id="game-mode" type="checkbox" /> Take-the-shot mode
-            <small>throw your photo into the hoop to open it</small></label
-          >
           <label class="preset-label" for="preset"
             >What is the photo for?</label
           >
