@@ -18,6 +18,7 @@ A center crop is easy to build, and it cuts people out. Frame finds the face fir
 
 | | |
 |---|---|
+| **Take the shot** | Your photo waits as a card under a hoop. Pull it back, aim, let go. A basket opens it. |
 | **Smart crop** | Finds faces, then the main subject, and frames the crop around them. You can always move it. |
 | **Under the limit, always** | Searches for the best JPEG quality that fits. Shrinks the photo only if it must. |
 | **iPhone photos** | Reads HEIC in any browser and turns sideways photos upright, once. |
@@ -32,6 +33,34 @@ A center crop is easy to build, and it cuts people out. Frame finds the face fir
 ![The Frame page: upload on the left, the finished photo with crop controls and photo check on the right](docs/images/app.png)
 
 </details>
+
+## Take the shot
+
+Uploading a file is usually the dullest step. In Frame you throw the photo into a basket.
+
+<table>
+  <tr>
+    <td><img src="docs/images/shot/desktop-2-aim.png" alt="The photo card is pulled back under the hoop. Orange dots show the arc it will fly." width="260"></td>
+    <td><img src="docs/images/shot/desktop-4-swish.png" alt="The card drops through the net. The drop zone flashes orange and +1 shows beside the backboard." width="260"></td>
+    <td><img src="docs/images/shot/desktop-5-uploaded.png" alt="The upload row shows the file name, its size and a green Uploaded check." width="260"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>1. Pull back and aim</b></td>
+    <td align="center"><b>2. Swish, +1</b></td>
+    <td align="center"><b>3. Uploaded</b></td>
+  </tr>
+</table>
+
+1. **Choose or paste a photo.** It shows as a card under the hoop, with its picture, file type and name.
+2. **Pull the card back and let go.** Pull further for more power. Orange dots show the path before you let go.
+3. **Score.** The card drops through the net, the drop zone flashes, and “+1” shows. A miss brings the card back, so you try again.
+4. **Upload.** A row shows the file, its size and the progress. It changes to “Uploaded ✓” only after the photo is really cropped and compressed. The **Uploaded** badge counts your photos.
+
+**Help for first-time users.** A “Pull back, let go ↗” hint sits under the file name. A faint arc shows an example shot. Until your first basket, the card makes a small pull-back move. After that, the device remembers and the move stops.
+
+**You never have to play.** **Shoot for me** (or Enter on the card) always scores. **Skip, just open it** opens the photo with no shot. Dropping a file on the drop zone counts as a basket, and it opens at once. Choosing a new photo replaces the waiting card.
+
+**How it is built.** The physics is in [basketShot.js](src/js/basketShot.js): gravity, the rim ends, the walls and the floor. It has no DOM and is fully unit tested. The court is measured from the real page layout, so the same shot works on phones and desktops. A rising card passes in front of the hoop; only a falling card can hit the rim or score. [shotGame.js](src/js/shotGame.js) handles the drag, the dots and the animation. [uploadRow.js](src/js/uploadRow.js) shows the progress row. Animations are cut short for people who set “reduce motion”.
 
 ## How it works
 
@@ -93,7 +122,7 @@ npx playwright install chromium firefox webkit
 npm run check
 ```
 
-The tests download the real output file and measure its pixels, shape and bytes. They cover all eight photo rotations, real faces, a real HEIC, broken files, each preset's limits, keyboard use and accessibility. See the [latest results](docs/test-results/verification.md).
+The tests download the real output file and measure its pixels, shape and bytes. They cover all eight photo rotations, real faces, a real HEIC, broken files, each preset's limits, keyboard use and accessibility. The take-the-shot tests aim and throw with a real mouse drag and a touch swipe, then check the miss, the basket and the upload row. The other tests skip the game: they set `localStorage["frame.basketShot"] = "off"` before the page loads. See the [latest results](docs/test-results/verification.md).
 
 ## Deploy it
 
