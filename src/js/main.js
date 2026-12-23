@@ -4,8 +4,7 @@ import { downloadName, formatBytes } from "./download.js";
 import { createShotGame } from "./shotGame.js";
 import { createUploadRow } from "./uploadRow.js";
 import { createLivePreview } from "./livePreview.js";
-import { checkPhoto, checkSummary } from "./photoCheck.js";
-import { DEFAULT_PRESET, getPreset, presetList } from "./presets.js";
+import { DEFAULT_PRESET as preset } from "./presets.js";
 import { positionFor } from "./smartCrop.js";
 import { smartNote } from "./smartNote.js";
 const $ = (id) => document.getElementById(id);
@@ -20,10 +19,7 @@ let currentFile = null,
   busy = false,
   currentPhotoId = 0,
   detection = null,
-  photoId = 0,
-  refocusPreset = false,
-  preset = DEFAULT_PRESET,
-  settledPreset = DEFAULT_PRESET;
+  photoId = 0;
 const live = createLivePreview($("live-preview"), $("preview"));
 // "smart" means the position follows the detected focus until moved by hand.
 const defaults = () => ({
@@ -63,26 +59,6 @@ function smartPosition(next) {
     ),
   };
 }
-function syncPreset() {
-  $("preset").value = preset.id;
-  $("shape-value").textContent = preset.shape;
-  $("shape-note").textContent = preset.note;
-  $("limit-value").textContent = `< ${preset.limit}`;
-  $("frame-shape").textContent = preset.shape.replaceAll(" ", "");
-}
-function showChecks(checks) {
-  $("check-summary").textContent = checkSummary(checks);
-  $("check-list").replaceChildren(
-    ...checks.map(({ status, text }) => {
-      const item = document.createElement("li");
-      const label = document.createElement("strong");
-      item.className = `check-${status}`;
-      label.textContent = status === "pass" ? "Pass" : "Look";
-      item.append(label, ` ${text}`);
-      return item;
-    }),
-  );
-}
 function showCrop() {
   $("preview").src = previewURL;
   $("preview").alt = `Your photo, cropped to ${preset.label}`;
@@ -104,9 +80,6 @@ function settle() {
   sequence++;
   clearTimeout(timeout);
   $("cancel").hidden = true;
-  $("preset").disabled = false;
-  if (refocusPreset) $("preset").focus();
-  refocusPreset = false;
   $("drop-zone").removeAttribute("aria-busy");
 }
 function stop() {
@@ -137,7 +110,6 @@ function fail(message) {
   stop();
   row.failed();
   live.hide();
-  if (previewURL) revertPreset();
   restoreResult();
   $("error").textContent = message;
   $("error").hidden = false;
@@ -162,15 +134,11 @@ function processFile(
     return;
   }
   const request = sequence;
-  const activePreset = preset;
   const activePhoto = isEdit ? currentPhotoId : ++photoId;
   busy = true;
   $("download").removeAttribute("href");
   $("download").setAttribute("aria-disabled", "true");
   $("crop-controls").disabled = true;
-  // A disabled menu loses keyboard focus, so give it back afterwards.
-  refocusPreset = document.activeElement === $("preset");
-  $("preset").disabled = true;
   $("preview-label").textContent = "UPDATING PHOTO…";
   if (previewURL && $("live-preview").hidden) showCrop();
   $("status").textContent = "Checking your photo…";
@@ -209,28 +177,9 @@ function processFile(
       originalURL = URL.createObjectURL(original);
       currentFile = file;
       currentPhotoId = activePhoto;
-      settledPreset = activePreset;
       geometry = data.result.geometry;
       edits = { ...options, ...data.result.position };
       if (data.result.detection) detection = data.result.detection;
-      showChecks(
-        checkPhoto({
-          bytes: blob.size,
-          width,
-          height,
-          stats: data.result.stats,
-          preset: activePreset,
-          faces: detection.faces,
-          faceCheckFailed: detection.faceCheckFailed,
-          source: geometry,
-          crop: cropGeometry(
-            geometry.width,
-            geometry.height,
-            activePreset,
-            edits,
-          ),
-        }),
-      );
       previewURL = URL.createObjectURL(blob);
       restoreResult();
       showCrop();
@@ -240,7 +189,7 @@ function processFile(
       $("size-comparison").textContent =
         saving > 0
           ? `${saving}% smaller than the original.`
-          : `JPEG conversion is larger than this original, but still under ${activePreset.limit}.`;
+          : `JPEG conversion is larger than this original, but still under ${preset.limit}.`;
       $("view-result").hidden = false;
       $("preview").hidden = false;
       // Swap only when the new photo is ready, so the page does not flash.
@@ -261,13 +210,13 @@ function processFile(
       $("download").href = previewURL;
       // Suggest a name, but keep one the user typed.
       if (!isEdit || $("filename").value === suggestedName) {
-        suggestedName = downloadName(file.name, activePreset.suffix);
+        suggestedName = downloadName(file.name, preset.suffix);
         $("filename").value = suggestedName;
       }
       updateFilename();
       $("preview-label").textContent = "READY TO DOWNLOAD";
       $("status").textContent =
-        `Ready. ${file.name} is cropped to ${activePreset.shape.replaceAll(" ", "")} and under ${activePreset.limit}.`;
+        `Ready. ${file.name} is cropped to ${preset.shape.replaceAll(" ", "")} and under ${preset.limit}.`;
     }
   };
   worker.onerror = (event) => {
@@ -279,7 +228,6 @@ function processFile(
     photoId: activePhoto,
     file,
     options: { ...options, detect },
-    presetId: activePreset.id,
   });
 }
 const GAME_KEY = "frame.basketShot";
@@ -373,7 +321,6 @@ $("cancel").addEventListener("click", () => {
   row.failed();
   stop();
   live.hide();
-  if (previewURL) revertPreset();
   restoreResult();
   $("status").textContent = previewURL
     ? "Canceled. Your previous result is ready."
@@ -425,21 +372,6 @@ for (const id of ["crop-x", "crop-y", "crop-zoom"]) {
   });
   $(id).addEventListener("change", () => apply(sliderEdits(id)));
 }
-function revertPreset() {
-  preset = settledPreset;
-  syncPreset();
-}
-$("preset").append(
-  ...presetList().map(({ id, label }) => new Option(label, id)),
-);
-syncPreset();
-$("preset").addEventListener("change", () => {
-  preset = getPreset($("preset").value);
-  syncPreset();
-  if (!currentFile) return;
-  // A new shape can fit a different group of faces, so look again.
-  processFile(currentFile, { ...edits, smart: true }, true, true);
-});
 $("smart-toggle").addEventListener("click", () =>
   apply(
     edits.smart

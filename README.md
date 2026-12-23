@@ -23,14 +23,12 @@ A center crop is easy to build, and it cuts people out. Frame finds the face fir
 | **Under the limit, always** | Searches for the best JPEG quality that fits. Shrinks the photo only if it must. |
 | **iPhone photos** | Reads HEIC in any browser and turns sideways photos upright, once. |
 | **Live editing** | Drag, zoom and rotate. The photo moves as you drag. |
-| **Photo check** | Checks file size, pixels, blur, light and faces, and says how to fix a problem. |
-| **Presets** | 4:6 portrait, 35 × 45 mm ID photo, US visa upload, and a common exam form size. |
 | **Private** | No upload, account, or tracking. Location and camera data are removed. |
 
 <details>
 <summary><b>See the app</b></summary>
 
-![The Frame page: upload on the left, the finished photo with crop controls and photo check on the right](docs/images/app.png)
+![The Frame page: upload on the left, the finished photo with crop controls on the right](docs/images/app.png)
 
 </details>
 
@@ -101,10 +99,9 @@ One run each on a developer Mac, in Chromium and WebKit. Phones will be slower. 
 |---|---|---|
 | [Everything on the device](docs/decisions/001-client-side.md) | ID photos are sensitive, and there is no server to run | Limited by the phone's memory |
 | [Small face model, two scales](docs/decisions/007-smart-crop.md) | About 0.5 MB, and no third-party requests. A stronger library was rejected because its code contains a logging endpoint | Can miss turned or covered faces |
-| [One preset object](docs/decisions/008-presets-check-live-edit.md) | A new photo size is one entry | Sizes must be kept up to date by hand |
 | [Vanilla JavaScript](docs/decisions/006-static.md) | One page does not need a framework | Manual page updates |
 
-**Limits to know.** One photo at a time, up to 30 MB. No PDF, AVIF, RAW or animated images. Presets and the photo check are a guide, not an official approval. Tested in emulated iPhone view; tests on a [real phone](tests/manual-test-plan.md) are still open.
+**Limits to know.** One photo at a time, up to 30 MB. No PDF, AVIF, RAW or animated images. Tested in emulated iPhone view; tests on a [real phone](tests/manual-test-plan.md) are still open.
 
 ## Run it
 

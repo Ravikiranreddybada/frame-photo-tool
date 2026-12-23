@@ -312,7 +312,6 @@ test("original comparison, filename, metadata, recovery, paste, and result short
   await ready(page);
   await expect(page.locator("#source-info")).toContainText("900 × 600");
   await expect(page.locator("#size-comparison")).not.toBeEmpty();
-  await expect(page.locator("#check-list")).toContainText("Small output");
   const cropped = await page.locator("#preview").getAttribute("src");
   await page.locator("#compare").click();
   await expect(page.locator("#preview")).not.toHaveAttribute("src", cropped);

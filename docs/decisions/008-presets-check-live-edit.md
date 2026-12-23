@@ -1,5 +1,7 @@
 # ADR 008-presets-check-live-edit: Presets, photo check, live editing
 
+> Update 2026-12-22: presets and the photo check were removed. The assignment does not ask for them. Only live editing remains; the output is always 4:6 under 2 MB.
+
 Status: accepted.
 
 ## Presets

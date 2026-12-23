@@ -130,24 +130,14 @@
             ></span>
             <span class="row-check" aria-hidden="true">✓</span>
           </div>
-          <label class="preset-label" for="preset"
-            >What is the photo for?</label
-          >
-          <select id="preset"></select>
           <div class="settings">
             <div>
               <span class="setting-label">CROP RATIO</span
-              ><strong
-                ><span id="shape-value">4 : 6</span>
-                <small id="shape-note">Portrait</small></strong
-              >
+              ><strong><span>4 : 6</span> <small>Portrait</small></strong>
             </div>
             <div>
               <span class="setting-label">FILE SIZE</span
-              ><strong
-                ><span id="limit-value">&lt; 2 MB</span>
-                <small>JPEG</small></strong
-              >
+              ><strong><span>&lt; 2 MB</span> <small>JPEG</small></strong>
             </div>
           </div>
           <p id="status" class="status" role="status" aria-live="polite">
@@ -168,7 +158,7 @@
           </div>
           <div id="preview-stage" class="preview-stage">
             <div id="placeholder" class="placeholder">
-              <div class="crop-frame"><span id="frame-shape">4:6</span></div>
+              <div class="crop-frame"><span>4:6</span></div>
               <p>
                 A little less around the edges.<br />A lot more ready to share.
               </p>
@@ -215,11 +205,6 @@
                 </button>
               </div>
             </fieldset>
-            <section class="checks" aria-labelledby="check-title">
-              <h3 id="check-title">Photo check</h3>
-              <p id="check-summary" class="check-summary"></p>
-              <ul id="check-list"></ul>
-            </section>
             <p id="source-info" class="detail"></p>
             <p id="size-comparison" class="detail"></p>
             <div class="result-meta">
@@ -280,10 +265,6 @@
           resized; small photos are never enlarged. Animated images, SVG, RAW,
           and AVIF aren’t supported. Output is a static JPEG with source
           metadata removed.
-        </p>
-        <p>
-          Photo check and photo types are a guide, not an official approval.
-          Rules change, so check the official site before you apply.
         </p>
         <p>
           Photos never leave this device. Face finding also runs on this device;

@@ -3,15 +3,13 @@ import { decodeOriented } from "./exifOrientation.js";
 import { decodeHeic } from "./heicTranscoder.js";
 import { drawCrop, rotateSource } from "./cropper.js";
 import { compress } from "./compressor.js";
-import { getPreset } from "./presets.js";
-import { measurePhoto } from "./photoStats.js";
+import { DEFAULT_PRESET } from "./presets.js";
 import { positionFor } from "./smartCrop.js";
-import { findFocus, pixels } from "./subjectDetector.js";
+import { findFocus } from "./subjectDetector.js";
 const MAX_PIXELS = 80_000_000;
 // Keep the decoded photo for fast edits, but not when it needs over ~100 MB.
 const MAX_KEPT_PIXELS = 25_000_000;
 const THUMB_EDGE = 1000;
-const STATS_WIDTH = 320; // The blur limit is calibrated at this width.
 let kept = null;
 const stage = (text) => self.postMessage({ stage: text });
 
@@ -71,24 +69,20 @@ async function render(source, options, preset) {
   }
   stage("Cropping and finding the best file size…");
   const canvas = drawCrop(source, preset, edits);
-  const stats = measurePhoto(
-    pixels(canvas, (STATS_WIDTH * canvas.height) / canvas.width),
-  );
   return {
     ...(await compress(canvas, preset)),
-    stats,
     detection,
     position: { x: edits.x, y: edits.y },
     geometry: { width: source.width, height: source.height },
   };
 }
-self.onmessage = async ({ data: { photoId, file, options, presetId } }) => {
+self.onmessage = async ({ data: { photoId, file, options } }) => {
   let photo;
   try {
     photo = await openPhoto(photoId, file);
     const { bitmap, original } = photo;
     const source = rotateSource(bitmap, options.rotation);
-    const result = await render(source, options, getPreset(presetId));
+    const result = await render(source, options, DEFAULT_PRESET);
     if (source !== bitmap) source.width = source.height = 1;
     const sourceSize = {
       sourceWidth: bitmap.width,
