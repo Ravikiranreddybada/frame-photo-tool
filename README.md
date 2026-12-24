@@ -99,7 +99,24 @@ One run each on a developer Mac, in Chromium and WebKit. Phones will be slower. 
 |---|---|---|
 | [Everything on the device](docs/decisions/001-client-side.md) | ID photos are sensitive, and there is no server to run | Limited by the phone's memory |
 | [Small face model, two scales](docs/decisions/007-smart-crop.md) | About 0.5 MB, and no third-party requests. A stronger library was rejected because its code contains a logging endpoint | Can miss turned or covered faces |
+| Search for the JPEG quality | The browser's encoder accepts a quality, not a file size. A binary search finds the best quality that fits | Large photos are encoded several times |
 | [Vanilla JavaScript](docs/decisions/006-static.md) | One page does not need a framework | Manual page updates |
+
+### Why there is no backend
+
+The job is crop, compress and download. Nothing has to be stored, so a server would add an upload wait, a privacy risk and a running cost.
+
+| | In the browser (this app) | On a server |
+|---|---|---|
+| **More users** | Each device does its own work. The host only sends static files | Upload traffic and CPU cost grow with every photo |
+| **Bigger photos** | Limited by the device. 48 MP needs about 192 MB as raw pixels | Limited by the server, which you can make larger |
+| **Privacy** | The photo stays on the device | The photo must be sent and protected |
+| **Same result everywhere** | JPEG output can differ a little between browsers | One encoder, one result |
+| **Trust** | A user can change the code, so the result is not proof | The server can check every file |
+
+**When I would add one:** to store photos, to trust the result, to process many photos in bulk, or to support weak phones.
+
+**How I would add it:** keep the browser compression, then upload the small file straight to object storage with a signed URL. A queue and workers would check each file and make the final sizes. If a phone cannot process a photo, it would upload the original and a worker would do the job.
 
 **Limits to know.** One photo at a time, up to 30 MB. No PDF, AVIF, RAW or animated images. Tested in emulated iPhone view; tests on a [real phone](tests/manual-test-plan.md) are still open.
 
